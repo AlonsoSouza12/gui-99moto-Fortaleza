@@ -1,0 +1,9 @@
+{
+  "name": "Guia 99Moto Fortaleza v2",
+  "short_name": "99Moto v2",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": []
+}

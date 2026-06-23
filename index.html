@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<title>Guia 99Moto Fortaleza v2</title>
+<style>
+:root{--bg:#020617;--card:#111827;--card2:#0f172a;--line:#334155;--text:#f8fafc;--muted:#cbd5e1;--accent:#facc15;--ok:#22c55e;--bad:#ef4444;--blue:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#020617,#111827);font-family:Arial,sans-serif;color:var(--text)}
+header{padding:18px;background:#020617;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+h1{margin:0;color:var(--accent);font-size:22px}.sub{font-size:13px;color:var(--muted);margin-top:5px}
+nav{display:flex;gap:8px;overflow:auto;background:#020617;padding:10px;border-bottom:1px solid var(--line);position:sticky;top:75px;z-index:9}
+nav button{border:1px solid var(--line);background:#1f2937;color:#fff;border-radius:999px;padding:9px 12px;white-space:nowrap}
+nav button.active{background:var(--accent);color:#111827;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:14px}.page{display:block}.hide{display:none}
+.card{background:rgba(17,24,39,.96);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+h2{font-size:18px;margin:0 0 12px;color:#fff}h3{font-size:15px;color:var(--accent);margin:15px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.grid,.grid3,.kpi{grid-template-columns:1fr}nav{top:82px}}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:10px}textarea{min-height:74px}
+button.btn{background:var(--accent);color:#111827;border:0;border-radius:12px;padding:11px 14px;font-weight:bold}button.btn2{background:#334155;color:#fff;border:0;border-radius:12px;padding:11px 14px}
+.box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:12px}.box small{display:block;color:var(--muted);font-size:12px}.box strong{display:block;font-size:20px;margin-top:4px}
+.good{color:var(--ok)!important}.bad{color:var(--bad)!important}.blue{color:var(--blue)!important}.yellow{color:var(--accent)!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #334155;padding:9px;text-align:left}th{color:var(--accent);background:#0f172a}
+.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:12px;background:#334155}.safe{background:#14532d}.mid{background:#713f12}.danger{background:#7f1d1d}
+.check{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #334155;padding:10px 0}.check input{width:auto}.check.done span{text-decoration:line-through;color:#94a3b8}
+canvas{width:100%;max-height:260px;background:#0f172a;border:1px solid #334155;border-radius:14px;padding:10px}
+footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}.rowBtns{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>🏍️ Guia 99Moto Fortaleza v2</h1><div class="sub">App instalável: metas, custos, abastecimento, manutenção, segurança, áreas e gráficos.</div></header>
+<nav>
+<button class="active" onclick="show('painel',this)">Painel</button>
+<button onclick="show('veiculo',this)">Veículo</button>
+<button onclick="show('simulador',this)">Simulador</button>
+<button onclick="show('abastecimento',this)">Abastecimentos</button>
+<button onclick="show('manutencao',this)">Manutenção</button>
+<button onclick="show('ganhos',this)">Ganhos</button>
+<button onclick="show('seguranca',this)">Segurança</button>
+<button onclick="show('regioes',this)">Regiões</button>
+<button onclick="show('exportar',this)">Backup</button>
+</nav>
+<main>
+<section id="painel" class="page">
+<div class="card"><h2>📊 Painel geral</h2><div class="kpi">
+<div class="box"><small>Lucro estimado/mês</small><strong id="pLucroMes" class="good">R$ 0</strong></div>
+<div class="box"><small>Custo por km</small><strong id="pCustoKm">R$ 0</strong></div>
+<div class="box"><small>Combustível/mês</small><strong id="pCombMes" class="bad">R$ 0</strong></div>
+<div class="box"><small>Ganho líquido/dia</small><strong id="pLucroDia" class="blue">R$ 0</strong></div>
+</div></div>
+<div class="card"><h2>📈 Evolução de ganhos registrados</h2><canvas id="chart" width="900" height="260"></canvas></div>
+<div class="card"><h2>✅ Resumo prático</h2><p id="resumoTxt" style="line-height:1.6;color:#cbd5e1"></p></div>
+</section>
+
+<section id="veiculo" class="page hide"><div class="card"><h2>🏍️ Dados do veículo</h2><div class="grid">
+<div><label>Modelo</label><input id="modelo" placeholder="Ex.: Dominar 400 2025"></div>
+<div><label>Valor da moto (R$)</label><input id="valorMoto" type="number" value="20000"></div>
+<div><label>Consumo médio (km/L)</label><input id="kmLitro" type="number" value="28"></div>
+<div><label>Preço gasolina atual (R$/L)</label><input id="precoGas" type="number" step="0.01" value="5.90"></div>
+<div><label>Seguro mensal (R$)</label><input id="seguro" type="number" value="0"></div>
+<div><label>Parcela da moto (R$)</label><input id="parcelaMoto" type="number" value="0"></div>
+<div><label>Reserva manutenção/mês (R$)</label><input id="manut" type="number" value="120"></div>
+<div><label>Reserva pneus/óleo/mês (R$)</label><input id="reserva" type="number" value="80"></div>
+</div><button class="btn" onclick="saveAll()">Salvar</button></div></section>
+
+<section id="simulador" class="page hide">
+<div class="card"><h2>🧮 Simulador profissional</h2><div class="grid3">
+<div><label>Meta diária bruta (R$)</label><input id="metaDia" type="number" value="120"></div>
+<div><label>Km por dia</label><input id="kmDia" type="number" value="80"></div>
+<div><label>Dias por mês</label><input id="diasMes" type="number" value="22"></div>
+</div><button class="btn" onclick="calc()">Calcular</button></div>
+<div class="card"><h2>Resultado</h2><div class="kpi">
+<div class="box"><small>Bruto mensal</small><strong id="sBruto">R$ 0</strong></div>
+<div class="box"><small>Custos moto/mês</small><strong id="sFixos" class="bad">R$ 0</strong></div>
+<div class="box"><small>Combustível/mês</small><strong id="sComb" class="bad">R$ 0</strong></div>
+<div class="box"><small>Líquido/mês</small><strong id="sLiq" class="good">R$ 0</strong></div>
+</div></div>
+</section>
+
+<section id="abastecimento" class="page hide"><div class="card"><h2>⛽ Controle de abastecimentos</h2><div class="grid3">
+<div><label>Data</label><input id="aData" type="date"></div><div><label>Litros</label><input id="aLitros" type="number" step="0.01"></div><div><label>Valor pago (R$)</label><input id="aValor" type="number" step="0.01"></div>
+</div><div class="grid"><div><label>Km do hodômetro</label><input id="aKm" type="number"></div><div><label>Posto/observação</label><input id="aObs"></div></div>
+<button class="btn" onclick="addFuel()">Adicionar</button> <button class="btn2" onclick="clearList('fuel')">Limpar</button></div>
+<div class="card"><h2>Histórico</h2><table id="tFuel"></table></div></section>
+
+<section id="manutencao" class="page hide"><div class="card"><h2>🔧 Manutenção e despesas</h2><div class="grid3">
+<div><label>Data</label><input id="mData" type="date"></div><div><label>Tipo</label><input id="mTipo" placeholder="Óleo, pneu, revisão..."></div><div><label>Valor (R$)</label><input id="mValor" type="number" step="0.01"></div>
+</div><label>Observação</label><textarea id="mObs"></textarea><button class="btn" onclick="addMaint()">Adicionar</button> <button class="btn2" onclick="clearList('maint')">Limpar</button></div>
+<div class="card"><h2>Histórico</h2><table id="tMaint"></table></div></section>
+
+<section id="ganhos" class="page hide"><div class="card"><h2>💰 Diário de ganhos</h2><div class="grid3">
+<div><label>Data</label><input id="gData" type="date"></div><div><label>Ganhos brutos (R$)</label><input id="gValor" type="number" step="0.01"></div><div><label>Km rodados</label><input id="gKm" type="number"></div>
+</div><label>Observação</label><textarea id="gObs" placeholder="Horário, região, app, dia bom/ruim..."></textarea><button class="btn" onclick="addGain()">Adicionar</button> <button class="btn2" onclick="clearList('gains')">Limpar</button></div>
+<div class="card"><h2>Histórico</h2><table id="tGains"></table></div></section>
+
+<section id="seguranca" class="page hide"><div class="card"><h2>🛡️ Checklist de segurança</h2><div id="checks"></div></div>
+<div class="card"><h2>🚨 Regras de decisão</h2><table>
+<tr><th>Situação</th><th>Conduta recomendada</th></tr>
+<tr><td>Corrida para local isolado à noite</td><td>Cancelar com segurança e não justificar demais.</td></tr>
+<tr><td>Passageiro pede para cancelar e pagar por fora</td><td>Não aceitar. Você perde suporte e registro.</td></tr>
+<tr><td>Destino alterado para região desconhecida</td><td>Avaliar antes de seguir; se houver insegurança, encerrar.</td></tr>
+</table></div></section>
+
+<section id="regioes" class="page hide"><div class="card"><h2>📍 Regiões e horários em Fortaleza</h2><table>
+<tr><th>Região</th><th>Potencial</th><th>Melhor uso</th></tr>
+<tr><td>Aldeota / Meireles</td><td><span class="pill safe">Alto</span></td><td>Durante todo o dia; ótimo no fim de tarde.</td></tr>
+<tr><td>Papicu / Cocó</td><td><span class="pill safe">Alto</span></td><td>Shopping, clínicas, empresas e terminais.</td></tr>
+<tr><td>Centro</td><td><span class="pill safe">Bom</span></td><td>Bom de dia; evitar à noite se estiver vazio.</td></tr>
+<tr><td>Benfica / Montese</td><td><span class="pill mid">Médio</span></td><td>Bom em horário comercial/universitário.</td></tr>
+<tr><td>Praia de Iracema</td><td><span class="pill mid">Variável</span></td><td>Boa demanda à noite, atenção com segurança.</td></tr>
+<tr><td>Locais isolados de madrugada</td><td><span class="pill danger">Evitar</span></td><td>Evitar corridas longas para áreas desertas.</td></tr>
+</table></div></section>
+
+<section id="exportar" class="page hide"><div class="card"><h2>💾 Backup dos dados</h2><p style="color:#cbd5e1">Use para salvar seus dados ou transferir para outro celular.</p>
+<div class="rowBtns"><button class="btn" onclick="exportData()">Exportar dados</button><button class="btn2" onclick="importData()">Importar dados colados</button></div>
+<label>Área de backup</label><textarea id="backupArea" style="min-height:180px"></textarea></div></section>
+</main>
+<footer>App HTML/PWA editável. Dados salvos localmente no aparelho.</footer>
+<script>
+const ids=['modelo','valorMoto','kmLitro','precoGas','seguro','parcelaMoto','manut','reserva','metaDia','kmDia','diasMes'];
+const fmt=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');drawChart()}
+function saveAll(){ids.forEach(id=>localStorage.setItem(id,document.getElementById(id).value));calc();alert('Dados salvos.')}
+function load(){ids.forEach(id=>{let v=localStorage.getItem(id);if(v!==null)document.getElementById(id).value=v});mountChecks();renderAll();calc();}
+function val(id){return +document.getElementById(id).value||0}
+function calc(){
+let kmLitro=val('kmLitro')||1, preco=val('precoGas'), meta=val('metaDia'), kmDia=val('kmDia'), dias=val('diasMes')||1;
+let custosFixos=val('seguro')+val('parcelaMoto')+val('manut')+val('reserva');
+let custoKm=preco/kmLitro, combDia=custoKm*kmDia, combMes=combDia*dias, bruto=meta*dias, liq=bruto-combMes-custosFixos, liqDia=liq/dias;
+pLucroMes.textContent=fmt(liq);pCustoKm.textContent=fmt(custoKm);pCombMes.textContent=fmt(combMes);pLucroDia.textContent=fmt(liqDia);
+sBruto.textContent=fmt(bruto);sFixos.textContent=fmt(custosFixos);sComb.textContent=fmt(combMes);sLiq.textContent=fmt(liq);
+resumoTxt.innerHTML=`Com meta de <b>${fmt(meta)}</b> por dia e média de <b>${kmDia} km/dia</b>, seu ganho líquido estimado é de <b>${fmt(liq)}</b> por mês. O custo por km estimado é <b>${fmt(custoKm)}</b>.`;
+ids.forEach(id=>localStorage.setItem(id,document.getElementById(id).value));drawChart();
+}
+function getList(k){return JSON.parse(localStorage.getItem(k)||'[]')} function setList(k,a){localStorage.setItem(k,JSON.stringify(a));renderAll();calc();}
+function addFuel(){let a=getList('fuel');a.unshift({data:aData.value,litros:aLitros.value,valor:aValor.value,km:aKm.value,obs:aObs.value});setList('fuel',a);aLitros.value=aValor.value=aKm.value=aObs.value=''}
+function addMaint(){let a=getList('maint');a.unshift({data:mData.value,tipo:mTipo.value,valor:mValor.value,obs:mObs.value});setList('maint',a);mTipo.value=mValor.value=mObs.value=''}
+function addGain(){let a=getList('gains');a.unshift({data:gData.value,valor:gValor.value,km:gKm.value,obs:gObs.value});setList('gains',a);gValor.value=gKm.value=gObs.value=''}
+function clearList(k){if(confirm('Limpar todos os registros?'))setList(k,[])}
+function renderTable(id,head,rows){document.getElementById(id).innerHTML=head+rows.join('')}
+function renderAll(){
+renderTable('tFuel','<tr><th>Data</th><th>Litros</th><th>Valor</th><th>Km</th><th>Obs.</th></tr>',getList('fuel').map(r=>`<tr><td>${r.data||'-'}</td><td>${r.litros||0}</td><td>${fmt(r.valor)}</td><td>${r.km||0}</td><td>${r.obs||''}</td></tr>`));
+renderTable('tMaint','<tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Obs.</th></tr>',getList('maint').map(r=>`<tr><td>${r.data||'-'}</td><td>${r.tipo||''}</td><td>${fmt(r.valor)}</td><td>${r.obs||''}</td></tr>`));
+renderTable('tGains','<tr><th>Data</th><th>Bruto</th><th>Km</th><th>Obs.</th></tr>',getList('gains').map(r=>`<tr><td>${r.data||'-'}</td><td>${fmt(r.valor)}</td><td>${r.km||0}</td><td>${r.obs||''}</td></tr>`));
+}
+const checks=['Conferir pneus, freios, óleo e corrente antes de sair.','Evitar corridas por fora do app.','Cancelar corridas para locais isolados se houver insegurança.','Não usar celular exposto em semáforos ou locais vulneráveis.','Separar dinheiro diário para combustível e manutenção.','Evitar madrugada em locais desconhecidos.','Usar capacete fechado, luvas e calçado adequado.','Guardar prints de corridas problemáticas.','Informar alguém sobre a região em que vai rodar.'];
+function mountChecks(){let st=JSON.parse(localStorage.getItem('checksV2')||'[]');checksDiv=checks.map((t,i)=>`<div class="check ${st[i]?'done':''}"><input type="checkbox" ${st[i]?'checked':''} onchange="toggleCheck(${i},this)"><span>${t}</span></div>`).join('');document.getElementById('checks').innerHTML=checksDiv}
+function toggleCheck(i,el){let st=JSON.parse(localStorage.getItem('checksV2')||'[]');st[i]=el.checked;localStorage.setItem('checksV2',JSON.stringify(st));el.closest('.check').classList.toggle('done',el.checked)}
+function drawChart(){let c=document.getElementById('chart');if(!c)return;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let gains=getList('gains').slice().reverse();let vals=gains.map(x=>+x.valor||0).slice(-12);ctx.strokeStyle='#334155';ctx.lineWidth=1;for(let i=0;i<5;i++){let y=30+i*45;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(870,y);ctx.stroke()}if(vals.length===0){ctx.fillStyle='#cbd5e1';ctx.fillText('Sem registros de ganhos ainda.',40,130);return}let max=Math.max(...vals,1);ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>{let x=50+i*(800/Math.max(vals.length-1,1));let y=230-(v/max)*180;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.fillStyle='#f8fafc';vals.forEach((v,i)=>{let x=50+i*(800/Math.max(vals.length-1,1));let y=230-(v/max)*180;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.fillText('R$'+v.toFixed(0),x-12,y-10)})}
+function exportData(){let data={};['fuel','maint','gains','checksV2',...ids].forEach(k=>data[k]=localStorage.getItem(k));backupArea.value=JSON.stringify(data,null,2)}
+function importData(){try{let data=JSON.parse(backupArea.value);Object.keys(data).forEach(k=>{if(data[k]!==null)localStorage.setItem(k,data[k])});load();alert('Dados importados.')}catch(e){alert('Backup inválido.')}} 
+document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',calc));
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+load();
+</script>
+</body>
+</html>
